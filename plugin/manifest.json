@@ -1,0 +1,9 @@
+{
+  "id": "obsidian-to-pages",
+  "name": "Obsidian to Pages",
+  "version": "0.2.0",
+  "minAppVersion": "1.5.0",
+  "description": "Convert a note to an Apple Pages document; copy and paste with Apple Mail, Notes and Pages keeping line breaks, lists and headings; copy a note with its embedded/linked notes.",
+  "author": "Chat",
+  "isDesktopOnly": true
+}

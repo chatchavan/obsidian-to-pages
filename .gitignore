@@ -1,0 +1,9 @@
+.DS_Store
+Tasker-mirror/
+Tasker-mirror.zip
+*.pages
+*.template
+node_modules/
+plugin/main.js
+plugin/dist/
+__pycache__/

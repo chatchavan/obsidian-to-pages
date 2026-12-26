@@ -1,0 +1,8 @@
+.otp-vault-modal .otp-bar { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; }
+.otp-vault-modal .otp-btns button { margin-left: 6px; }
+.otp-vault-modal .otp-list { max-height: 50vh; overflow: auto; border: 1px solid var(--background-modifier-border); border-radius: 6px; padding: 4px 8px; }
+.otp-vault-modal .otp-group { font-weight: 600; margin: 8px 0 2px; color: var(--text-muted); font-size: var(--font-ui-small); }
+.otp-vault-modal .otp-row { display: flex; gap: 8px; align-items: center; padding: 2px 0; font-size: var(--font-ui-small); }
+.otp-vault-modal .otp-path { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.otp-vault-modal .otp-reason { color: var(--text-faint); }
+.otp-vault-modal .otp-missing { color: var(--text-error); }

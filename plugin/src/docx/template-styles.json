@@ -1,0 +1,663 @@
+{
+ "character": {
+  "Code": {
+   "bold": false,
+   "color": "929292",
+   "font": "Menlo",
+   "size": 9.0
+  },
+  "Gray, deemphasized": {
+   "color": "929292",
+   "italic": true,
+   "size": 9.0
+  },
+  "Green": {
+   "color": "017100"
+  },
+  "Link": {
+   "bold": false,
+   "color": "0096FF",
+   "underline": true
+  },
+  "None": {},
+  "Red": {
+   "color": "C82506"
+  }
+ },
+ "list": {
+  "Bullet": {
+   "chars": [
+    "•",
+    "•",
+    "•",
+    "•",
+    "•",
+    "•",
+    "•",
+    "•",
+    "•"
+   ],
+   "formats": [],
+   "indent": [
+    0.0,
+    9.0,
+    18.0,
+    27.0,
+    36.0,
+    45.0,
+    54.0,
+    63.0,
+    72.0
+   ],
+   "kind": "bullet",
+   "textIndentEm": [
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818
+   ]
+  },
+  "Bullet Big": {
+   "chars": [
+    "•",
+    "•",
+    "•",
+    "•",
+    "•",
+    "•",
+    "•",
+    "•",
+    "•"
+   ],
+   "formats": [],
+   "indent": [
+    0.0,
+    12.0,
+    24.0,
+    36.0,
+    48.0,
+    60.0,
+    72.0,
+    84.0,
+    96.0
+   ],
+   "kind": "bullet",
+   "textIndentEm": [
+    1.091,
+    1.091,
+    1.091,
+    1.091,
+    1.091,
+    1.091,
+    1.091,
+    1.091,
+    1.091
+   ]
+  },
+  "Checklist": {
+   "chars": [
+    "❏",
+    "❏",
+    "❏",
+    "❏",
+    "❏",
+    "❏",
+    "❏",
+    "❏",
+    "❏"
+   ],
+   "formats": [],
+   "indent": [
+    0.0,
+    9.0,
+    18.0,
+    27.0,
+    36.0,
+    45.0,
+    54.0,
+    63.0,
+    72.0
+   ],
+   "kind": "bullet",
+   "textIndentEm": [
+    1.031,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818
+   ]
+  },
+  "Dash": {
+   "chars": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ],
+   "formats": [],
+   "indent": [
+    0.0,
+    12.0,
+    24.0,
+    36.0,
+    48.0,
+    60.0,
+    72.0,
+    84.0,
+    96.0
+   ],
+   "kind": "bullet",
+   "textIndentEm": [
+    1.091,
+    1.091,
+    1.091,
+    1.091,
+    1.091,
+    1.091,
+    1.091,
+    1.091,
+    1.091
+   ]
+  },
+  "Harvard": {
+   "chars": [],
+   "formats": [
+    "upperRoman",
+    "upperLetter",
+    "decimal",
+    "decimal",
+    "decimal",
+    "decimal",
+    "decimal",
+    "decimal",
+    "decimal"
+   ],
+   "indent": [
+    0.0,
+    18.0,
+    36.0,
+    54.0,
+    72.0,
+    90.0,
+    108.0,
+    126.0,
+    144.0
+   ],
+   "kind": "number",
+   "textIndentEm": [
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636
+   ]
+  },
+  "Image": {
+   "chars": [],
+   "formats": [],
+   "indent": [
+    0.0,
+    9.0,
+    18.0,
+    27.0,
+    36.0,
+    45.0,
+    54.0,
+    63.0,
+    72.0
+   ],
+   "kind": "image",
+   "textIndentEm": [
+    0.8,
+    0.8,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818,
+    0.818
+   ]
+  },
+  "Lettered": {
+   "chars": [],
+   "formats": [
+    "upperLetter",
+    "upperLetter",
+    "upperLetter",
+    "upperLetter",
+    "upperLetter",
+    "upperLetter",
+    "upperLetter",
+    "upperLetter",
+    "upperLetter"
+   ],
+   "indent": [
+    0.0,
+    18.0,
+    36.0,
+    54.0,
+    72.0,
+    90.0,
+    108.0,
+    126.0,
+    144.0
+   ],
+   "kind": "number",
+   "textIndentEm": [
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636
+   ]
+  },
+  "None": {
+   "chars": [],
+   "formats": [],
+   "indent": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "kind": "none",
+   "textIndentEm": [
+    0.0,
+    3.273,
+    6.545,
+    9.818,
+    13.091,
+    16.364,
+    19.636,
+    22.909,
+    26.182
+   ]
+  },
+  "Note Taking": {
+   "chars": [
+    "-",
+    "•",
+    "-",
+    "•",
+    "-",
+    "•",
+    "-",
+    "•",
+    "-"
+   ],
+   "formats": [],
+   "indent": [
+    0.0,
+    12.0,
+    24.0,
+    36.0,
+    48.0,
+    60.0,
+    72.0,
+    84.0,
+    96.0
+   ],
+   "kind": "bullet",
+   "textIndentEm": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "Numbered": {
+   "chars": [],
+   "formats": [
+    "decimal",
+    "decimal",
+    "decimal",
+    "decimal",
+    "decimal",
+    "decimal",
+    "decimal",
+    "decimal",
+    "decimal"
+   ],
+   "indent": [
+    0.0,
+    18.0,
+    36.0,
+    54.0,
+    72.0,
+    90.0,
+    108.0,
+    126.0,
+    144.0
+   ],
+   "kind": "number",
+   "textIndentEm": [
+    1.636,
+    2.062,
+    3.092,
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636,
+    1.636
+   ]
+  }
+ },
+ "paragraph": {
+  "Body": {
+   "align": "left",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "lineMult": 1.1,
+   "size": 11.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Caption": {
+   "align": "left",
+   "bold": true,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Citation": {
+   "align": "left",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 2.0,
+   "spaceBefore": 0.0
+  },
+  "Default": {
+   "align": "left",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 11.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Footnote": {
+   "align": "left",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 9.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Header & Footer": {
+   "align": "left",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 8.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Heading": {
+   "align": "left",
+   "bold": true,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": true,
+   "outlineLevel": 0,
+   "size": 12.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 20.0
+  },
+  "Heading 2": {
+   "align": "left",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": true,
+   "keepNext": true,
+   "outlineLevel": 1,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 14.0,
+   "underline": true
+  },
+  "Heading 3": {
+   "align": "left",
+   "bold": false,
+   "color": "929292",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": true,
+   "outlineLevel": 2,
+   "size": 7.0,
+   "spaceAfter": 4.0,
+   "spaceBefore": 0.0
+  },
+  "Heading Red": {
+   "align": "left",
+   "bold": true,
+   "color": "EE220C",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": true,
+   "outlineLevel": 0,
+   "size": 16.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Label": {
+   "align": "center",
+   "bold": false,
+   "color": "FFFFFF",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 12.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Label Dark": {
+   "align": "center",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 12.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Object Caption": {
+   "align": "center",
+   "bold": true,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Object Title": {
+   "align": "left",
+   "bold": true,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Quotes": {
+   "align": "left",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": true,
+   "keepNext": false,
+   "size": 11.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Subtitle": {
+   "align": "left",
+   "bold": false,
+   "color": "929292",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": true,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Table Style 1": {
+   "align": "left",
+   "bold": true,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Table Style 2": {
+   "align": "left",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Table Style 3": {
+   "align": "left",
+   "bold": true,
+   "color": "FFFFFF",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Table Style 4": {
+   "align": "left",
+   "bold": true,
+   "color": "0076BA",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Table Style 5": {
+   "align": "left",
+   "bold": false,
+   "color": "FFFFFF",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Table Style 6": {
+   "align": "left",
+   "bold": true,
+   "color": "004D80",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Table Style 7": {
+   "align": "left",
+   "bold": false,
+   "color": "004D80",
+   "font": "Helvetica",
+   "italic": false,
+   "keepNext": false,
+   "size": 10.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Table Title 1": {
+   "align": "center",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue",
+   "italic": false,
+   "keepNext": false,
+   "size": 12.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  },
+  "Title": {
+   "align": "left",
+   "bold": false,
+   "color": "000000",
+   "font": "Helvetica Neue Light",
+   "italic": false,
+   "keepNext": true,
+   "size": 20.0,
+   "spaceAfter": 0.0,
+   "spaceBefore": 0.0
+  }
+ },
+ "source": "Blank 2026-11-28.template"
+}
