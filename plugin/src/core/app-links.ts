@@ -86,7 +86,7 @@ function isEmpty(el: Element): boolean {
 }
 
 /** Removes `node`, the elements it leaves empty, and the line break or space that belonged to it. */
-function removeWithLine(node: Element, root: Element): void {
+export function removeWithLine(node: Element, root: Element): void {
   let n = node;
   for (;;) {
     const parent = n.parentElement;
@@ -124,7 +124,8 @@ function tidy(el: Element): void {
 
 const GONE = '\uE000'; // private-use character: marks a removed link until its line is tidied
 const TEXT = '((?:\\\\.|\\[[^\\[\\]\\n]*\\]|\\n(?![ \\t]*\\n)|[^\\[\\]\\\\\\n])*)';
-const CODE = '^[ \\t>]*(```+|~~~+)[^\\n]*\\n[\\s\\S]*?^[ \\t>]*\\1[^\\n]*$|(?<!`)(`+)(?!`)[^\\n]*?(?<!`)\\2(?!`)';
+/** Fenced and inline code (two groups). Needs the flags g and m. */
+export const CODE = '^[ \\t>]*(```+|~~~+)[^\\n]*\\n[\\s\\S]*?^[ \\t>]*\\1[^\\n]*$|(?<!`)(`+)(?!`)[^\\n]*?(?<!`)\\2(?!`)';
 /** `refs`: labels of the reference definitions that point to an app link. */
 const mdPattern = (refs: string[]) => new RegExp([
   CODE, // groups 1, 2

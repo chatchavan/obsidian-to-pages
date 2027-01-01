@@ -17,19 +17,19 @@ function jxa(script: string, args: string[] = [], timeoutMs = 15000): Promise<st
 const WRITE = `ObjC.import('AppKit');
 function run(argv) {
   const pb = $.NSPasteboard.generalPasteboard; pb.clearContents;
-  const types = ['public.html', 'public.rtf', 'public.utf8-plain-text'];
+  const types = ['com.apple.webarchive', 'public.html', 'public.rtf', 'public.utf8-plain-text'];
   argv.forEach((p, i) => { if (p) pb.setDataForType($.NSData.dataWithContentsOfFile(p), types[i]); });
   return String(pb.changeCount);
 }`;
 
 /** Replaces the clipboard with the given flavors (any may be omitted). Returns the new change count. */
-export async function writeClipboard(data: { html?: string; rtf?: string; text?: string }): Promise<number> {
+export async function writeClipboard(data: { webarchive?: Uint8Array; html?: string; rtf?: string; text?: string }): Promise<number> {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'apple-bridge-clip-'));
   try {
-    const files = await Promise.all((['html', 'rtf', 'text'] as const).map(async (k) => {
+    const files = await Promise.all((['webarchive', 'html', 'rtf', 'text'] as const).map(async (k) => {
       if (data[k] === undefined) return '';
       const f = path.join(dir, k);
-      await fs.writeFile(f, data[k]!, 'utf8');
+      await fs.writeFile(f, data[k]!);
       return f;
     }));
     return Number(await jxa(WRITE, files));

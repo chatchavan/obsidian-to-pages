@@ -48,7 +48,7 @@ test('HTML: nothing changes without app links', () => {
 test('rich copy after unlinking has no hook links', () => {
   const h = host(`<div><p>${a('doc')} and ${a('web', 'https://e.org')}</p></div>`);
   unlinkAppLinks(h);
-  assert.equal(toAppleHtml(h), '<div>doc and <a href="https://e.org">web</a></div>');
+  assert.equal(toAppleHtml(h).html, '<div>doc and <a href="https://e.org">web</a></div>');
 });
 
 test('Markdown: keep only the text', () => {

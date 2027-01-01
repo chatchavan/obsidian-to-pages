@@ -9,7 +9,7 @@ import { Cancelled, appLinkQuestion } from './app-links-modal.ts';
 import { collect } from './core/collect.ts';
 import { docxToPagesClipboard } from './bridge/pages-copy.ts';
 import { markdownToIr } from './convert/render.ts';
-import { BridgeSettingTab, DEFAULT_BRIDGE, copyForPages, copyRichText, pasteToMarkdown, registerBridge, richClip } from './bridge/commands.ts';
+import { BridgeSettingTab, DEFAULT_BRIDGE, copyForPages, copyRichText, pasteToMarkdown, registerBridge, withAppLinks, richClip } from './bridge/commands.ts';
 import type { BridgeSettings } from './bridge/commands.ts';
 
 export default class ObsidianToPages extends Plugin {
@@ -47,7 +47,7 @@ export default class ObsidianToPages extends Plugin {
       convert: (p: string, outDir?: string) => this.convert(this.app.vault.getAbstractFileByPath(p) as TFile, outDir),
       // Apple bridge: paste conversion, rich-text clip (no clipboard write), copy commands on a note's text.
       paste: (html: string) => pasteToMarkdown(html),
-      pagesClipboard: async (md: string, p: string) => docxToPagesClipboard(writeDocx(await markdownToIr(this.app, md, this.app.vault.getAbstractFileByPath(p) as TFile, '')), 'md.obsidian'),
+      pagesClipboard: async (md: string, p: string) => withAppLinks(await markdownToIr(this.app, md, this.app.vault.getAbstractFileByPath(p) as TFile, ''), (docx, links) => docxToPagesClipboard(docx, 'md.obsidian', links)),
       richClip: (md: string, p: string) => richClip(this.app, md, this.app.vault.getAbstractFileByPath(p) as TFile),
       copyRichText: (md: string, p: string) => copyRichText(this.app, md, this.app.vault.getAbstractFileByPath(p) as TFile),
       copyForPages: (md: string, p: string) => copyForPages(this.app, md, this.app.vault.getAbstractFileByPath(p) as TFile, new Notice('Copying for Pages…', 3000)),
@@ -60,17 +60,16 @@ export default class ObsidianToPages extends Plugin {
     try {
       const doc = await noteToIr(this.app, file, appLinkQuestion(this.app, 'This note has'));
       notice.setMessage('Writing document…');
-      const docx = writeDocx(doc);
       const out = await uniquePath(outDir, safeName(file.basename), '.pages');
-      await docxToPages(docx, out, (m) => notice.setMessage(m));
+      const note = await withAppLinks(doc, (docx, links) => docxToPages(docx, out, links, (m) => notice.setMessage(m)));
       notice.hide();
-      new Notice(`Saved ${out.replace(os.homedir(), '~')}`, 6000);
+      new Notice(`Saved ${out.replace(os.homedir(), '~')}${note && `\n${note}`}`, note ? 12000 : 6000);
       return out;
     } catch (e) {
       notice.hide();
       if (e instanceof Cancelled) return null;
       console.error('obsidian-to-pages', e);
-      new Notice(`Conversion failed: ${(e as Error).message}`, 10000);
+      new Notice(`Conversion failed: ${(e as Error).message}`, 20000);
       return null;
     }
   }

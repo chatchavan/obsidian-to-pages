@@ -28,6 +28,8 @@ export interface Run {
   /** Footnote body; the run's text is ignored. */
   footnote?: Block[];
   image?: ImageData;
+  /** An image whose `image` is set once the picture has loaded (or `text`, if that fails). */
+  isImage?: boolean;
   /** Line break inside a paragraph. */
   br?: boolean;
 }

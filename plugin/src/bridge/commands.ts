@@ -5,9 +5,13 @@ import { markdownToIr, withRendered } from '../convert/render.ts';
 import { writeDocx } from '../docx/writer.ts';
 import { appleHtmlToMarkdown, isAppleHtml } from './paste.ts';
 import { htmlToRtf, stripFrontMatter, toAppleHtml, type RichClip } from './rich-copy.ts';
+import type { Doc } from '../convert/ir.ts';
+import { inlineImages, leftOutText, localImagesMd } from './local-media.ts';
+import { binaryPlist, splitPictures } from './web-archive.ts';
 import { writeClipboard } from './macos-clipboard.ts';
 import { Cancelled, appLinkQuestion, handleAppLinks, type AskAppLinks } from '../app-links-modal.ts';
 import { countAppLinksMd, unlinkAppLinksMd } from '../core/app-links.ts';
+import { LinkError, prepareLinks, withoutAppLinks } from '../pages-links.ts';
 import { AccessibilityError, docxToPagesClipboard } from './pages-copy.ts';
 
 export interface BridgeSettings { applePaste: boolean }
@@ -25,32 +29,63 @@ export function pasteToMarkdown(html: string): string {
 }
 
 export async function richClip(app: App, md: string, file: TFile, ask?: AskAppLinks): Promise<RichClip> {
-  const html = await withRendered(app, md, file, async (host) => {
-    // The Markdown source goes on the clipboard too; it can have links that aren't rendered (%% comments %%).
-    if (ask && (await handleAppLinks(host, ask, countAppLinksMd(md))) === 'text') md = unlinkAppLinksMd(md);
+  // The Markdown source goes on the clipboard too. Image paths are cleaned whatever the answer about links is.
+  let text = localImagesMd(md);
+  const { html, leftOut } = await withRendered(app, md, file, async (host) => {
+    // The source can have links that aren't rendered (%% comments %%).
+    if (ask && (await handleAppLinks(host, ask, countAppLinksMd(text))) === 'text') text = unlinkAppLinksMd(text);
+    await inlineImages(host);
     return toAppleHtml(host);
   });
-  return { text: md, html: `<meta charset="utf-8">${html}`, rtf: await htmlToRtf(html) };
+  const split = splitPictures(html);
+  return {
+    text, html: `<meta charset="utf-8">${split.html}`, rtf: await htmlToRtf(html), leftOut,
+    webarchive: split.archive ? await binaryPlist(split.archive) : undefined,
+  };
 }
 
-export async function copyRichText(app: App, md: string, file: TFile, ask?: AskAppLinks): Promise<void> {
-  await writeClipboard(await richClip(app, md, file, ask));
+/** Returns what to tell the user about images that were left out, or "". */
+export async function copyRichText(app: App, md: string, file: TFile, ask?: AskAppLinks): Promise<string> {
+  const { webarchive, html, rtf, text, leftOut } = await richClip(app, md, file, ask);
+  await writeClipboard({ webarchive, html, rtf, text });
+  return leftOutText(leftOut);
+}
+
+/** What happened to app links that couldn't stay links, or "". */
+export function linkNote(fileLinks: number, failed: boolean): string {
+  if (failed) return 'The app links (hook://, …) could not be added in Pages. They are plain text.';
+  return fileLinks ? `Pages doesn't allow file:// links: ${fileLinks} ${fileLinks === 1 ? 'is' : 'are'} now plain text.` : '';
+}
+
+/** Writes the document with its app links; if Pages can't take them, again with plain text instead. Returns a note for the user. */
+export async function withAppLinks(doc: Doc, use: (docx: Uint8Array, links: Map<string, string>) => Promise<unknown>): Promise<string> {
+  const p = prepareLinks(doc);
+  try {
+    await use(writeDocx(p.doc), p.links);
+    return linkNote(p.fileLinks, false);
+  } catch (e) {
+    if (!(e instanceof LinkError)) throw e;
+    console.error('obsidian-to-pages: app links', e.message);
+    await use(writeDocx(withoutAppLinks(doc)), new Map());
+    return linkNote(0, true);
+  }
 }
 
 /** Pages' own clipboard data (named styles); falls back to rich text and says why. */
 export async function copyForPages(app: App, md: string, file: TFile, notice: Notice, ask?: AskAppLinks): Promise<'pages' | 'fallback'> {
   try {
-    const docx = writeDocx(await markdownToIr(app, md, file, '', ask));
-    await docxToPagesClipboard(docx, OBSIDIAN_ID, (m) => notice.setMessage(m));
+    const doc = await markdownToIr(app, md, file, '', ask);
+    const note = await withAppLinks(doc, (docx, links) => docxToPagesClipboard(docx, OBSIDIAN_ID, links, (m) => notice.setMessage(m)));
+    if (note) new Notice(note, 10000);
     return 'pages';
   } catch (e) {
     if (e instanceof Cancelled) throw e;
     console.error('apple-bridge: copy for Pages', (e as Error).message);
-    await copyRichText(app, md, file, ask);
+    const missing = await copyRichText(app, md, file, ask);
     const why = e instanceof AccessibilityError
       ? 'Obsidian may not press keys in Pages. Allow it in System Settings › Privacy & Security › Accessibility.'
       : (e as Error).message;
-    new Notice(`Copied as rich text instead (no Pages styles).\n${why}`, 12000);
+    new Notice(`Copied as rich text instead (no Pages styles).\n${why}${missing && `\n${missing}`}`, 12000);
     return 'fallback';
   }
 }
@@ -74,8 +109,8 @@ export function registerBridge(plugin: Plugin, settings: () => BridgeSettings): 
     editorCallback: async (editor: Editor, view: MarkdownView | MarkdownFileInfo) => {
       if (!view.file) return;
       try {
-        await copyRichText(app, sourceMarkdown(editor), view.file, question(editor));
-        new Notice(editor.getSelection() ? 'Copied selection as rich text' : 'Copied note as rich text');
+        const missing = await copyRichText(app, sourceMarkdown(editor), view.file, question(editor));
+        new Notice((editor.getSelection() ? 'Copied selection as rich text' : 'Copied note as rich text') + (missing && `\n${missing}`));
       } catch (e) {
         if (e instanceof Cancelled) return;
         console.error('apple-bridge: copy rich text', e);

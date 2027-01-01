@@ -7,7 +7,7 @@ An Obsidian plugin (macOS desktop) that turns a note into one self-contained App
 | Command | What it does |
 |---|---|
 | **Convert this file to Apple Pages** | Saves `~/Desktop/<note>.pages` (never overwrites: `<note> 2.pages`, …) and opens it in Pages. |
-| **Copy as rich text (Mail, Notes)** | Copies the selection (or the note) so Mail and Notes keep line breaks, lists, headings and links. Pages gets the same text with the template's fonts and sizes, but no named styles. |
+| **Copy as rich text (Mail, Notes)** | Copies the selection (or the note) so Mail and Notes keep line breaks, lists, headings and links. Pictures are meant for Mail; Notes and Pages get the text without them. Pages gets the same text with the template's fonts and sizes, but no named styles. |
 | **Copy for Apple Pages (with styles)** | Copies the selection (or the note) through Pages itself, so pasting into a document made from your template gives real Heading / Heading 2 / Bullet styles. Pages comes to the front for about 4 s. Needs Accessibility for Obsidian (System Settings › Privacy & Security › Accessibility); without it, it copies rich text instead. |
 | *(paste)* | Pasting from Mail, Notes or Pages keeps their line breaks, bullets and headings instead of a blank line after every line. Turn off in the plugin's settings; ⌘⇧V still pastes plain text. |
 | **Copy this note and embedded notes** | Asks for a folder and copies the note plus everything it embeds (recursively), flat into that folder. Inside the vault, copies get a ` (copy)` suffix; links in the copies point to the copies. |
@@ -18,10 +18,12 @@ An Obsidian plugin (macOS desktop) that turns a note into one self-contained App
 `hook://` (Hookmark), `obsidian://`, `message://`, `kmtrigger://` and `file://` links don't work for other people and can show folder names. If the text you convert or copy has any, embedded notes included, the plugin says how many and asks each time:
 
 - **Keep only the text** (Enter): the links become plain text. Links that are only an icon (📄) and written-out addresses are removed, with their line if nothing else is on it.
-- **Keep links**: as in the note.
+- **Keep links**: as in the note. Pages doesn't allow `file://` links, so there they become plain text and a notice says so. For the other app links, Pages closes and reopens the new document once.
 - **Cancel** (Esc): no file, clipboard unchanged.
 
-"Copy this note and embedded notes" doesn't ask and keeps the links. Addresses inside code and the paths of embedded images are never changed.
+"Copy this note and embedded notes" doesn't ask and keeps the links. Addresses inside code are never changed.
+
+Paths of images never reach the clipboard. "Copy as rich text" puts the picture itself into the copy, and apps that can't use it get `[image: name]`; pictures over 1 MB are scaled down to at most 1600 pixels. What can't be included (damaged or very many pictures, video, audio, PDFs) is left out, and a notice says how many. Web images stay linked.
 
 ## How notes map to Pages
 

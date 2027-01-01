@@ -1,6 +1,8 @@
 // Walks the HTML that Obsidian renders for a note (Reading view) and builds the IR.
 // Runs inside Obsidian (needs the DOM, computed styles, canvas).
-import { Block, Callout, Doc, ImageData, ListInfo, Para, ParaStyle, Run, Table, hex, parseRgb, tint } from './ir.ts';
+import { imageLabel } from '../bridge/local-media.ts';
+import { hex, parseRgb, tint } from './ir.ts';
+import type { Block, Callout, Doc, ImageData, ListInfo, Para, ParaStyle, Run, Table } from './ir.ts';
 
 /** Opacity used for callout and list-callout backgrounds (Obsidian uses 0.1). */
 const CALLOUT_ALPHA = 0.1;
@@ -37,7 +39,12 @@ export class DomToIr {
   private footnotes = new Map<string, Element>();
   private pending: Promise<void>[] = [];
 
-  constructor(private root: HTMLElement, private markerCallout?: MarkerCallout) {
+  private root: HTMLElement;
+  private markerCallout?: MarkerCallout;
+
+  constructor(root: HTMLElement, markerCallout?: MarkerCallout) {
+    this.root = root;
+    this.markerCallout = markerCallout;
     for (const li of Array.from(root.querySelectorAll('section.footnotes li[id]'))) this.footnotes.set(li.id, li);
   }
 
@@ -91,7 +98,7 @@ export class DomToIr {
     let runs: Run[] = [];
     const flush = () => {
       trimRuns(runs);
-      if (runs.some((r) => r.text.trim() || r.image || r.footnote)) out.push(this.para('Body', runs, ctx));
+      if (runs.some((r) => !isBlank(r))) out.push(this.para('Body', runs, ctx));
       runs = [];
     };
     for (const node of Array.from(el.childNodes)) {
@@ -272,7 +279,7 @@ export class DomToIr {
   // ---------- assets ----------
 
   private image(img: HTMLImageElement): Run {
-    const run: Run = { text: '' };
+    const run: Run = { text: '', isImage: true };
     this.pending.push((async () => {
       try {
         const res = await fetch(img.currentSrc || img.src);
@@ -289,7 +296,7 @@ export class DomToIr {
         if (!/png|jpe?g|gif/.test(blob.type)) { data = await rasterise(bmp, bmp.width, bmp.height); t = 'png'; }
         run.image = { data, type: t, width: w, height: h };
       } catch (e) {
-        run.text = `[image: ${img.getAttribute('alt') ?? img.src}]`;
+        run.text = `[image: ${imageLabel(img)}]`;
         console.warn('obsidian-to-pages: image failed', img.src, e);
       }
     })());
@@ -298,7 +305,7 @@ export class DomToIr {
 
   /** Lucide icon SVG → coloured PNG. */
   private icon(svg: Element, rgb: [number, number, number]): Run {
-    const run: Run = { text: '' };
+    const run: Run = { text: '', isImage: true };
     this.pending.push((async () => {
       const clone = svg.cloneNode(true) as SVGElement;
       clone.setAttribute('width', String(ICON_PX));
@@ -326,14 +333,17 @@ async function rasterise(src: CanvasImageSource, w: number, h: number): Promise<
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+/** Line breaks and white space. Not images: their picture may still be loading, so check `isImage`, not `image`. */
+function isBlank(r: Run): boolean {
+  return !r.isImage && !r.footnote && !r.text.trim();
+}
+
 function trimRuns(runs: Run[]) {
   for (let i = 1; i < runs.length; i++) {
     if (runs[i - 1].br && runs[i].text && !runs[i].image) runs[i].text = runs[i].text.replace(/^\s+/, '');
   }
-  // Image/footnote runs have empty text (their data may still be loading), so only whitespace text counts as blank.
-  const blank = (r: Run) => r.br || (r.text !== '' && r.text.trim() === '');
-  while (runs.length && blank(runs[0])) runs.shift();
-  while (runs.length && blank(runs[runs.length - 1])) runs.pop();
+  while (runs.length && isBlank(runs[0])) runs.shift();
+  while (runs.length && isBlank(runs[runs.length - 1])) runs.pop();
   if (runs.length && runs[0].text && !runs[0].image) runs[0].text = runs[0].text.replace(/^\s+/, '');
   const last = runs[runs.length - 1];
   if (last && last.text && !last.image) last.text = last.text.replace(/\s+$/, '');

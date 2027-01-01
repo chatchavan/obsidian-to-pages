@@ -6,17 +6,18 @@
 import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { osa, openInPages } from '../pages.ts';
+import { docxToPages, osa, openInPages } from '../pages.ts';
 import { PAGES_NATIVE, clipboardState } from './macos-clipboard.ts';
 
 export class AccessibilityError extends Error {}
 
 const COPY_ALL = `on run argv
 set docName to item 1 of argv
+set stem to item 2 of argv
 tell application id "com.apple.Pages"
   activate
   try
-    set index of (first window whose name is docName) to 1
+    set index of (first window whose name contains stem) to 1
   end try
 end tell
 delay 0.4
@@ -36,21 +37,26 @@ export function isAccessibilityError(msg: string): boolean {
   return /not allowed to send keystrokes|assistive access|\(1002\)|-25211|-1719/i.test(msg);
 }
 
-/** Puts the docx's content on the clipboard as Pages' own data. `returnTo`: bundle id to activate afterwards. */
-export async function docxToPagesClipboard(docx: Uint8Array, returnTo: string, onProgress?: (msg: string) => void): Promise<void> {
+/**
+ * Puts the docx's content on the clipboard as Pages' own data. `returnTo`: bundle id to activate afterwards.
+ * `links`: as in `docxToPages`; the content is then copied from a temporary .pages file that has the app links.
+ */
+export async function docxToPagesClipboard(docx: Uint8Array, returnTo: string, links: Map<string, string>, onProgress?: (msg: string) => void): Promise<void> {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'apple-bridge-'));
-  const docName = `apple-bridge-${Date.now()}`;
-  const tmp = path.join(tmpDir, docName + '.docx');
-  await fs.writeFile(tmp, docx);
-  let opened = false;
+  const stem = `apple-bridge-${Date.now()}`;
+  let docName = '';
   try {
-    onProgress?.('Opening in Pages…');
-    await openInPages(tmp, docName, 30);
-    opened = true;
+    if (links.size) docName = await docxToPages(docx, path.join(tmpDir, `${stem}.pages`), links, onProgress);
+    else {
+      onProgress?.('Opening in Pages…');
+      const tmp = path.join(tmpDir, `${stem}.docx`);
+      await fs.writeFile(tmp, docx);
+      docName = await openInPages(tmp, 30);
+    }
     const before = (await clipboardState()).changeCount;
     onProgress?.('Copying in Pages…');
     try {
-      await osa(COPY_ALL, [docName], 15000);
+      await osa(COPY_ALL, [docName, stem], 15000);
     } catch (e) {
       const msg = (e as Error).message;
       throw isAccessibilityError(msg) ? new AccessibilityError(msg) : e;
@@ -62,7 +68,7 @@ export async function docxToPagesClipboard(docx: Uint8Array, returnTo: string, o
     }
     throw new Error('Pages did not put its content on the clipboard.');
   } finally {
-    if (opened) await osa(CLOSE, [docName], 15000).catch(() => {});
+    if (docName) await osa(CLOSE, [docName], 15000).catch(() => {});
     await osa(`tell application id "${returnTo}" to activate`, [], 10000).catch(() => {});
     await fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
   }
