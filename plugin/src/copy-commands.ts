@@ -4,6 +4,8 @@ import { promises as fs } from 'fs';
 import * as path from 'path';
 import { CollectedFile, EMBEDS_ONLY, collect, planCopy } from './core/collect.ts';
 import { Resolver } from './core/links.ts';
+import { Cancelled, appLinkQuestion } from './app-links-modal.ts';
+import { countAppLinksMd, unlinkAppLinksMd } from './core/app-links.ts';
 import { rewriteLinks } from './core/rewrite.ts';
 
 const SUFFIX = ' (copy)';
@@ -42,9 +44,9 @@ async function pickFolder(title: string, defaultPath: string): Promise<string | 
 
 /**
  * Copies `files` flat into `destAbs` with link rewiring. Inside the vault the copies get " (copy)" so
- * names stay unique. Returns the number of files written.
+ * names stay unique. `edit` changes a note's text before its links are rewired. Returns the number of files written.
  */
-export async function copyFiles(app: App, files: CollectedFile[], destAbs: string): Promise<number> {
+export async function copyFiles(app: App, files: CollectedFile[], destAbs: string, edit: (md: string) => string = (md) => md): Promise<number> {
   const base = vaultBase(app);
   const rel = path.relative(base, destAbs);
   const inVault = !rel.startsWith('..') && !path.isAbsolute(rel);
@@ -57,7 +59,7 @@ export async function copyFiles(app: App, files: CollectedFile[], destAbs: strin
   for (const it of items) {
     if (it.isNote) {
       const text = await app.vault.cachedRead(app.vault.getAbstractFileByPath(it.from) as TFile);
-      await fs.writeFile(it.to, rewriteLinks(text, it.from, resolver, renamed));
+      await fs.writeFile(it.to, rewriteLinks(edit(text), it.from, resolver, renamed));
     } else {
       await fs.copyFile(path.join(base, it.from), it.to);
     }
@@ -196,13 +198,27 @@ export class NewVaultModal extends Modal {
     this.summaryEl.setText(`${this.selected().length} of ${this.files.length} files selected`);
   }
 
+  /** Asks about app links in the selected notes; returns the edit for the copies. */
+  private async appLinkEdit(files: CollectedFile[]): Promise<(md: string) => string> {
+    let count = 0;
+    for (const f of files) if (f.isNote) count += countAppLinksMd(await reader(this.app).read(f.path));
+    const choice = await appLinkQuestion(this.app, files.filter((f) => f.isNote).length > 1 ? 'These notes have' : 'This note has')(count);
+    return choice === 'text' ? unlinkAppLinksMd : (md) => md;
+  }
+
   private async copy() {
+    const files = this.selected();
+    let edit: (md: string) => string;
+    try { edit = await this.appLinkEdit(files); } catch (e) {
+      if (!(e instanceof Cancelled)) new Notice(`Copy failed: ${(e as Error).message}`, 10000);
+      return; // the dialog stays open
+    }
     const parent = await pickFolder('Choose where to create the new vault', require('os').homedir() + '/Desktop');
     if (!parent) return;
     const dest = await uniqueDir(path.join(parent, `${this.file.basename.replace(/[/:]/g, '-')} vault`));
     try {
       if (dest.startsWith(vaultBase(this.app) + path.sep)) throw new Error('Choose a location outside this vault.');
-      const n = await copyFiles(this.app, this.selected(), dest);
+      const n = await copyFiles(this.app, files, dest, edit);
       await copyConfig(this.app, dest);
       this.close();
       new Notice(`Created vault with ${n} file(s):\n${dest}\nOpen it with "Open folder as vault".`, 10000);

@@ -4,6 +4,7 @@ import { App, Component, MarkdownRenderer, TFile, getIcon } from 'obsidian';
 import { DomToIr, MarkerCallout } from './dom2ir.ts';
 import { EMBEDS_ONLY, collect } from '../core/collect.ts';
 import { parseRgb } from './ir.ts';
+import { handleAppLinks, type AskAppLinks } from '../app-links-modal.ts';
 
 /** Source line "- + text" (also "* + ", "1. + "): a list callout whose character is a list marker. */
 const PLUS_LINE = /^[ \t>]*(?:[-*]|\d+[.)])[ \t]+\+[ \t]+\S/m;
@@ -43,14 +44,20 @@ function settle(el: HTMLElement, quietMs = 600, maxMs = 15000): Promise<void> {
   });
 }
 
-export async function noteToIr(app: App, file: TFile): Promise<Doc> {
-  return markdownToIr(app, await app.vault.cachedRead(file), file, file.basename);
+export async function noteToIr(app: App, file: TFile, ask?: AskAppLinks): Promise<Doc> {
+  return markdownToIr(app, await app.vault.cachedRead(file), file, file.basename, ask);
 }
 
-/** Renders `md` as if it were in `file` (links, embeds resolve from there). An empty title writes no Title paragraph. */
-export async function markdownToIr(app: App, md: string, file: TFile, title: string): Promise<Doc> {
+/**
+ * Renders `md` as if it were in `file` (links, embeds resolve from there). An empty title writes no Title paragraph.
+ * `ask`: what to do with app links (hook://, …); without it they are kept.
+ */
+export async function markdownToIr(app: App, md: string, file: TFile, title: string, ask?: AskAppLinks): Promise<Doc> {
   const marker = await markerCallout(app, file);
-  return withRendered(app, md, file, (host) => new DomToIr(host, marker).convert(title));
+  return withRendered(app, md, file, async (host) => {
+    if (ask) await handleAppLinks(host, ask);
+    return new DomToIr(host, marker).convert(title);
+  });
 }
 
 /**

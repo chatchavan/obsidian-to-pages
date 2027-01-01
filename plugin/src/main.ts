@@ -5,6 +5,7 @@ import { noteToIr } from './convert/render.ts';
 import { writeDocx } from './docx/writer.ts';
 import { docxToPages, safeName, uniquePath } from './pages.ts';
 import { NewVaultModal, copyConfig, copyFiles, reader, registerCopyCommands } from './copy-commands.ts';
+import { Cancelled, appLinkQuestion } from './app-links-modal.ts';
 import { collect } from './core/collect.ts';
 import { docxToPagesClipboard } from './bridge/pages-copy.ts';
 import { markdownToIr } from './convert/render.ts';
@@ -57,7 +58,7 @@ export default class ObsidianToPages extends Plugin {
   async convert(file: TFile, outDir = path.join(os.homedir(), 'Desktop')): Promise<string | null> {
     const notice = new Notice(`Converting "${file.basename}" to Pages…`, 0);
     try {
-      const doc = await noteToIr(this.app, file);
+      const doc = await noteToIr(this.app, file, appLinkQuestion(this.app, 'This note has'));
       notice.setMessage('Writing document…');
       const docx = writeDocx(doc);
       const out = await uniquePath(outDir, safeName(file.basename), '.pages');
@@ -67,6 +68,7 @@ export default class ObsidianToPages extends Plugin {
       return out;
     } catch (e) {
       notice.hide();
+      if (e instanceof Cancelled) return null;
       console.error('obsidian-to-pages', e);
       new Notice(`Conversion failed: ${(e as Error).message}`, 10000);
       return null;

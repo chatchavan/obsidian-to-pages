@@ -4,11 +4,12 @@ Obsidian plugin (desktop, macOS) that converts a note, with its embedded notes, 
 
 ## Layout
 - `plugin/` — the plugin (TypeScript, esbuild). `npm test` (Node's test runner, type stripping), `npm run build` → `main.js` (git-ignored) and `dist/copy-bundle.mjs`.
-  - `src/core/` — pure, shared with the CLI: `links.ts` (parse + resolve links like Obsidian), `collect.ts` (which files a note needs; flat copy plan), `rewrite.ts` (suffix names, rewire links in copies).
+  - `src/core/` — pure, shared with the CLI: `links.ts` (parse + resolve links like Obsidian), `collect.ts` (which files a note needs; flat copy plan), `rewrite.ts` (suffix names, rewire links in copies), `app-links.ts` (count and unlink `hook://` and other app links, in DOM and Markdown).
   - `src/convert/` — runs inside Obsidian: `render.ts` renders the note with `MarkdownRenderer` offscreen (as Reading view, so embeds, callouts, List Callouts, Dataview, Tasks are already resolved), `dom2ir.ts` walks that DOM into the IR (`ir.ts`).
   - `src/docx/` — pure: `writer.ts` IR → .docx (hand-written WordprocessingML + fflate), `styles.ts` styles.xml/numbering.xml from `template-styles.json`.
   - `src/pages.ts` — `open -b com.apple.Pages` the .docx, poll, AppleScript `save` as .pages.
   - `src/bridge/` — copy and paste with Mail, Notes, Pages (design: `docs-dev/apple-bridge.md`; spec: `~/local_git/_claude-knowledge/Obsidian and Apple apps format mapping.md`, change the spec first). `paste.ts` (pure: Apple HTML → Markdown, tested in Node with linkedom and `test/fixtures/clipboard/`), `rich-copy.ts` (Mail-shaped HTML + template-sized RTF via `textutil`), `pages-copy.ts` (docx → Pages → ⌘A ⌘C → close; needs Accessibility for Obsidian), `macos-clipboard.ts` (NSPasteboard through JXA; Electron's renderer clipboard is deprecated), `commands.ts` (commands, paste hook, settings tab).
+  - `src/app-links-modal.ts` — the question about app links, asked on every run (`docs-dev/design.md`, "App links").
   - `src/copy-commands.ts` — the two copy commands and the new-vault modal.
   - `src/cli/copy-bundle.ts` — CLI for the recursive copy (`node plugin/src/cli/copy-bundle.ts <vault> <note> <dest> [--links N] …`).
 - `scripts/extract-template-styles.py` — decodes a Pages template's `DocumentStylesheet.iwa` into `plugin/src/docx/template-styles.json`. Run via the Ω script's `--refresh-styles`.

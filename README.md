@@ -13,6 +13,16 @@ An Obsidian plugin (macOS desktop) that turns a note into one self-contained App
 | **Copy this note and embedded notes** | Asks for a folder and copies the note plus everything it embeds (recursively), flat into that folder. Inside the vault, copies get a ` (copy)` suffix; links in the copies point to the copies. |
 | **Copy this note, embedded notes, and linked notes into a new vault** | A dialog with a link-depth slider and a checklist of the files. Creates `<note> vault/` in a folder you choose, with the vault's appearance, CSS snippets and rendering plugins (callouts, list callouts, Fast Text Color, Dataview, Tasks, …) so it looks the same. Other plugins are left out because their settings may contain tokens. |
 
+## Links that only work on your Mac
+
+`hook://` (Hookmark), `obsidian://`, `message://`, `kmtrigger://` and `file://` links don't work for other people and can show folder names. If the text you convert or copy has any, embedded notes included, the plugin says how many and asks each time:
+
+- **Keep only the text** (Enter): the links become plain text. Links that are only an icon (📄) and written-out addresses are removed, with their line if nothing else is on it.
+- **Keep links**: as in the note.
+- **Cancel** (Esc): no file, clipboard unchanged.
+
+"Copy this note and embedded notes" doesn't ask and keeps the links. Addresses inside code and the paths of embedded images are never changed.
+
 ## How notes map to Pages
 
 | Obsidian | Pages |

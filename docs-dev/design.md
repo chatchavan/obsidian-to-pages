@@ -19,5 +19,15 @@ Obsidian renders the note (`MarkdownRenderer`, offscreen, as Reading view) → D
 - Copies are flat. Inside the vault every copied file gets ` (copy)` (clashes: ` 2`, …) and links in the copies are rewritten to the copies; plain wikilinks keep their old display text as alias. Markdown links to files that weren't copied become vault-absolute paths.
 - The new vault gets appearance, snippets, themes and an allowlist of rendering plugins only (`RENDER_PLUGINS`), because other plugins' `data.json` can hold tokens.
 
+## App links (2027-01-01)
+`hook://` links carry the last two parent folders in base64 (`p=`), and no app link works on someone else's computer. Before this change they all survived: in the Pages document, and in the HTML, RTF and plain-text parts of the rich copy.
+
+- **Ask every time** (`src/app-links-modal.ts`), only if there is at least one link. No setting and no remembered answer (user's choice). One question per command run: the rich-text fallback of "Copy for Apple Pages" reuses the answer.
+- Covers `hook:`, `obsidian:`, `message:`, `kmtrigger:` and `file:`. Choices: keep links, or keep only the text (default, Enter). Rejected: a third choice that removes links with their text (user wanted two).
+- Asked by the Pages conversion, both Apple copy commands and the new vault (meant for sharing). Not by "Copy this note and embedded notes", which is often used inside the vault, nor by the CLI or the dev `api` functions `ir`, `docx`, `richClip` and `copyRichText`.
+- Icon-only link text (no letter or digit) is removed, and so is a line or list item left empty. Written-out addresses count as links, because they show the same information. Code and image paths are left alone.
+- `src/core/app-links.ts` does it twice: on the rendered DOM (so embeds and query results are included) and on Markdown (the plain-text part of the rich copy, and the new vault, with properties and `%%` comments).
+- The question comes before Pages opens, the folder picker and any clipboard write, so cancelling leaves nothing behind.
+
 ## Headings
 - The template's Heading 3 is 7 pt grey and it has no Heading 4, so H3/H4 map to added bold 11 pt styles "Heading 3 Bold" (14 pt before) and "Heading 4" (10 pt before); the template's Heading 3 is left untouched (user's choice). Mapping: `DEFAULT_MAP` in `plugin/src/docx/styles.ts`.
